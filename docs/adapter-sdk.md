@@ -80,6 +80,25 @@ import {
 Breaking changes to `GatedAction` / `GateVerdict` require incrementing
 `GATE_CONTRACT_VERSION` and a **major** release.
 
+## Holding an action for interactive approval
+
+Third-party hosts that can hold an action while a human decides can import
+`requestInteractiveApproval` and `resolveInteractiveApproval` from
+`@guilz-dev/belay/core`. After classification, request approval only for
+actions that policy permits a human to approve. Supply the normalized `GatedAction`,
+an opaque caller session `scope`, a dedicated `ApprovalStore`, the reason, and
+the desired positive TTL in minutes. This returns `{ approvalId, expiresAt }`.
+
+The trusted host displays the exact action and collects a human decision.
+Call `resolveInteractiveApproval` with the same action, scope, store, approval ID
+and the decision. Only `status: 'allowed'` authorizes that held action. A denial
+also consumes the pending request; expired, changed, or already answered
+requests return `status: 'unavailable'`. No replay or reusable grant is created.
+Include all execution-relevant fields in the normalized action (use its payload
+for fields without a dedicated slot). Do not expose resolution as an agent tool:
+the host, not Belay's storage API, authenticates the human and owns timeout
+handling and actual execution.
+
 ## Conformance tests
 
 Your adapter must pass `src/__tests__/conformance/adapters.test.ts`:

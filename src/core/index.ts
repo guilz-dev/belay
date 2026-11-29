@@ -115,6 +115,7 @@ export {
   sameGitResourceIdentity,
 } from './git-resource-identity.js'
 export { matchesSensitivePath } from './glob.js'
+export { requestInteractiveApproval, resolveInteractiveApproval } from './interactive-approval.js'
 export {
   canonicalPath,
   hasOutsideRepoPath,
